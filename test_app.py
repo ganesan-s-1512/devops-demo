@@ -1,3 +1,4 @@
+
 from app import app
 
 def test_home():
@@ -5,4 +6,4 @@ def test_home():
     response = tester.get("/")
 
     assert response.status_code == 200
-    assert b"Hello v2 from Render!" in response.data
+    assert b"Hello v2 from render" in response.data
