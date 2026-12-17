@@ -1,5 +1,2 @@
-<<<<<<< HEAD
-flask
-=======
-flask
->>>>>>> c2c81bb (update flaskapp to v2)
+Flask
+pytest
