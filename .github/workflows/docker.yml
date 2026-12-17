@@ -1,29 +1,47 @@
-name: Docker Build and Push
+
+name: Flask DevOps CI Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v3
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          python-version: "3.12"
 
-      - name: Build Docker image
-        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/devops-demo:latest .
-
-      - name: Test container
+      - name: Install Dependencies
         run: |
-          docker run -d -p 5000:5000 --name demo-app ${{ secrets.DOCKERHUB_USERNAME }}/devops-demo:latest
-          sleep 5
-          curl http://localhost:5000
+          pip install -r requirements.txt
 
-      - name: Push to Docker Hub
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/devops-demo:latest
+      - name: Run Pytest
+        run: |
+          python -m pytest -v
+
+      - name: Build Docker Image
+        run: |
+          docker build -t devops-demo .
+
+      - name: Run Docker Container
+        run: |
+          docker run -d -p 5000:5000 --name flask-app devops-demo
+
+      - name: Test Docker Container
+        run: |
+          sleep 5
+          curl --fail http://localhost:5000
+
+      - name: Stop Container
+        if: always()
+        run: |
+          docker stop flask-app || true
+          docker rm flask-app || true
